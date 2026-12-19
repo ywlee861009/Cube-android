@@ -211,6 +211,8 @@ function exitChallenge() {
 function selectHomeMode(mode, focusTab = false) {
   if (challenge || !HOME_MODES.includes(mode)) return;
   if (mode !== homeMode) {
+    document.getElementById('mode-panels').dataset.direction =
+      HOME_MODES.indexOf(mode) > HOME_MODES.indexOf(homeMode) ? 'forward' : 'back';
     homeMode = mode;
     for (const name of HOME_MODES) {
       const tab = document.getElementById(`btn-mode-${name}`);
@@ -224,6 +226,7 @@ function selectHomeMode(mode, focusTab = false) {
 
 function renderHomeMode() {
   document.getElementById('home-mode-tabs').hidden = !!challenge;
+  document.getElementById('mode-panels').hidden = !!challenge && !challenge.completed;
   document.getElementById('free-play-controls').hidden = !!challenge || homeMode !== 'play';
   document.getElementById('daily-panel').hidden = challenge ? !challenge.completed : homeMode !== 'daily';
   document.getElementById('scan-panel').hidden = !!challenge || homeMode !== 'scan';

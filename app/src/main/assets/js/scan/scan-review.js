@@ -253,6 +253,7 @@ function selectReviewCell(index) {
 }
 
 function setReviewCellColor(color) {
+  const painted = selectedReviewIndex % 9;
   const palette = document.getElementById('scan-palette');
   const restorePaletteFocus = palette.contains(document.activeElement);
   if (isManualScanReview()) {
@@ -265,6 +266,8 @@ function setReviewCellColor(color) {
     saveCapturedScanProgress();
     renderScanReview();
   }
+  // Manual entry may already have advanced the selection to the next blank.
+  document.getElementById('scan-face-editor').children[painted].classList.add('just-painted');
   if (restorePaletteFocus) palette.children[color]?.focus();
 }
 

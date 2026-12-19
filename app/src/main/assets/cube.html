@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Cubie</title>
   <link rel="stylesheet" href="css/cube.css">
+  <link rel="stylesheet" href="css/motion.css">
 </head>
 <body>
 <dialog id="solved-overlay" class="hidden" aria-labelledby="solved-title">
@@ -233,28 +234,30 @@
       <button id="btn-challenge-hint" class="primary-button" type="button" onclick="showChallengeHint()" data-i18n>Hint</button>
     </div>
   </div>
-  <div id="free-play-controls" role="tabpanel" aria-labelledby="btn-mode-play">
-    <div class="ui-row">
-      <button id="btn-shuffle" class="primary-button" type="button" onclick="shuffleCube()" data-i18n>Shuffle</button>
-      <button id="btn-solve-exit" type="button" onclick="exitSolution()" hidden data-i18n>End solve</button>
-      <button id="btn-solve" type="button" onclick="solveCube()" data-i18n>Solve</button>
+  <div id="mode-panels">
+    <div id="free-play-controls" role="tabpanel" aria-labelledby="btn-mode-play">
+      <div class="ui-row">
+        <button id="btn-shuffle" class="primary-button" type="button" onclick="shuffleCube()" data-i18n>Shuffle</button>
+        <button id="btn-solve-exit" type="button" onclick="exitSolution()" hidden data-i18n>End solve</button>
+        <button id="btn-solve" type="button" onclick="solveCube()" data-i18n>Solve</button>
+      </div>
     </div>
-  </div>
-  <div id="daily-panel" role="tabpanel" aria-labelledby="btn-mode-daily" hidden>
-    <div id="daily-controls" class="ui-row">
-      <button id="btn-daily" class="primary-button" type="button" onclick="startDailyChallenge()" data-i18n>Daily 3 Moves</button>
-      <button id="btn-daily-history" type="button" onclick="openDailyHistory()" aria-haspopup="dialog" data-i18n>Weekly history</button>
+    <div id="daily-panel" role="tabpanel" aria-labelledby="btn-mode-daily" hidden>
+      <div id="daily-controls" class="ui-row">
+        <button id="btn-daily" class="primary-button" type="button" onclick="startDailyChallenge()" data-i18n>Daily 3 Moves</button>
+        <button id="btn-daily-history" type="button" onclick="openDailyHistory()" aria-haspopup="dialog" data-i18n>Weekly history</button>
+      </div>
+      <button id="btn-daily-bonus" type="button" onclick="startDailyBonusChallenge()" hidden data-i18n>Daily 5 Moves</button>
     </div>
-    <button id="btn-daily-bonus" type="button" onclick="startDailyBonusChallenge()" hidden data-i18n>Daily 5 Moves</button>
-  </div>
-  <div id="scan-panel" role="tabpanel" aria-labelledby="btn-mode-scan" hidden>
-    <div id="scan-resume-controls" class="ui-row" hidden>
-      <button id="btn-scan-resume" class="primary-button" type="button" onclick="resumeSavedScan()" data-i18n>Resume scan</button>
-      <button id="btn-scan-discard" type="button" onclick="discardSavedScan()" data-i18n>Discard saved setup</button>
-    </div>
-    <div id="scan-entry-actions" class="ui-row">
-      <button id="btn-scan" class="primary-button" type="button" onclick="scanFromHome()" data-i18n>Scan with camera</button>
-      <button id="btn-scan-manual" type="button" onclick="scanFromHome(startManualScanFlow)" data-i18n>Enter cube colors</button>
+    <div id="scan-panel" role="tabpanel" aria-labelledby="btn-mode-scan" hidden>
+      <div id="scan-resume-controls" class="ui-row" hidden>
+        <button id="btn-scan-resume" class="primary-button" type="button" onclick="resumeSavedScan()" data-i18n>Resume scan</button>
+        <button id="btn-scan-discard" type="button" onclick="discardSavedScan()" data-i18n>Discard saved setup</button>
+      </div>
+      <div id="scan-entry-actions" class="ui-row">
+        <button id="btn-scan" class="primary-button" type="button" onclick="scanFromHome()" data-i18n>Scan with camera</button>
+        <button id="btn-scan-manual" type="button" onclick="scanFromHome(startManualScanFlow)" data-i18n>Enter cube colors</button>
+      </div>
     </div>
   </div>
 </div>
@@ -310,5 +313,6 @@
 <script src="js/dashboard.js"></script>
 <script src="js/free-play-session.js"></script>
 <script src="js/challenge.js"></script>
+<script src="js/ui-motion.js"></script>
 </body>
 </html>

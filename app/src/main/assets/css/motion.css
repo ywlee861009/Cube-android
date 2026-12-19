@@ -1,0 +1,210 @@
+/* Touch feedback stays visible through a control swap and never receives input. */
+:root {
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-travel: cubic-bezier(.3, 0, .1, 1);
+}
+@property --scene-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --scene-halo {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+.ui-tap {
+  position: fixed;
+  z-index: 300;
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2px currentColor;
+  opacity: .55;
+}
+dialog > .ui-tap { position: absolute; }
+.ui-tap > span {
+  position: absolute;
+  background: currentColor;
+  border-radius: 50%;
+  opacity: .33;
+  animation: spread-ink 340ms var(--ease-out);
+}
+@keyframes spread-ink { from { transform: scale(.08); } }
+
+#btn-shuffle { position: relative; overflow: hidden; }
+#btn-shuffle.holding::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: currentColor;
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: reduce) {
+  button:enabled:active, #app-options summary:active { filter: brightness(.82); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button, #app-options summary {
+    transition: transform 190ms var(--ease-out), opacity 160ms ease,
+      background-color 220ms ease, color 180ms ease, border-color 220ms ease;
+  }
+  button:enabled:active, #app-options summary:active {
+    transform: scale(.955);
+    transition-duration: 65ms;
+  }
+  #btn-shuffle.holding::after { animation: hold-fill var(--hold-duration) linear; }
+  @keyframes hold-fill { from { transform: scaleX(0); } }
+
+  /* The selected background travels independently of the tap targets. */
+  @supports selector(:has(*)) {
+    #home-mode-tabs { position: relative; isolation: isolate; }
+    #home-mode-tabs button[aria-selected="true"] { background: transparent; }
+    #home-mode-tabs::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      z-index: -1;
+      width: calc((100% - 8px) / 3);
+      border-radius: 12px;
+      background: var(--accent-soft);
+      transition: transform 300ms var(--ease-travel), background-color 220ms;
+    }
+    #home-mode-tabs:has(#btn-mode-daily[aria-selected="true"])::before {
+      transform: translateX(calc(100% + 4px));
+    }
+    #home-mode-tabs:has(#btn-mode-scan[aria-selected="true"])::before {
+      transform: translateX(calc(200% + 8px));
+    }
+  }
+
+  #mode-panels {
+    --slide: 32px;
+    position: relative;
+    overflow: clip;
+    overflow-clip-margin: 4px;
+  }
+  #mode-panels[data-direction="back"] { --slide: -32px; }
+  #mode-panels [role="tabpanel"]:not([hidden]) { animation: mode-in 300ms var(--ease-out); }
+  #mode-panels [role="tabpanel"][hidden] {
+    position: absolute;
+    inset: 0 0 auto;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(calc(-1 * var(--slide)));
+    transition: opacity 85ms ease-out, transform 95ms ease, display 95ms allow-discrete;
+  }
+  @keyframes mode-in {
+    0%, 22% { opacity: 0; transform: translateX(var(--slide)); }
+  }
+  #home-mode-tabs, #challenge-controls,
+  #timer.active, #saved-scan-indicator { animation: rise-in 270ms var(--ease-out); }
+  #btn-solve-exit, #scan-resume-controls, #scan-entry-actions {
+    animation: fade-in 190ms ease-out;
+  }
+  @keyframes fade-in { from { opacity: 0; } }
+  @keyframes rise-in {
+    from { opacity: 0; translate: 0 12px; }
+  }
+
+  /* Expand from the ellipsis. Keep the native details toggle and focus rules. */
+  #app-options summary span { transition: transform 260ms var(--ease-out); }
+  #app-options[open] summary span { transform: rotate(90deg); }
+  #options-panel { transform-origin: calc(100% - 24px) -8px; }
+  #app-options[open] #options-panel { animation: menu-in 260ms var(--ease-out); }
+  @keyframes menu-in {
+    from { opacity: 0; transform: scale(.82) translateY(-6px); }
+  }
+  @supports selector(details::details-content) {
+    #app-options::details-content {
+      transition: content-visibility 160ms allow-discrete;
+    }
+    #app-options:not([open]) #options-panel {
+      opacity: 0;
+      transform: scale(.88);
+      pointer-events: none;
+      transition: opacity 140ms ease, transform 160ms ease;
+    }
+  }
+
+  /* Let close(), Back and form submission commit immediately. The compositor
+     keeps the closing dialog in the top layer only for the visual transition. */
+  dialog {
+    --closed-pose: translateY(16px) scale(.94);
+    --travel-time: 190ms;
+    transition: opacity var(--travel-time) ease, transform var(--travel-time) ease;
+    transition: opacity var(--travel-time) ease, transform var(--travel-time) ease,
+      display var(--travel-time) allow-discrete, overlay var(--travel-time) allow-discrete;
+  }
+  dialog[open] { --travel-time: 300ms; }
+  dialog:not([open]) { opacity: 0; pointer-events: none; }
+  #daily-history:not([open]), #reset-dialog:not([open]) { transform: var(--closed-pose); }
+  dialog::backdrop {
+    transition: opacity 190ms ease, display 190ms allow-discrete, overlay 190ms allow-discrete;
+  }
+  dialog:not([open])::backdrop { opacity: 0; pointer-events: none; }
+  #stats-card, #scan-review-card, #solved-card {
+    transition: transform var(--travel-time) var(--ease-out);
+  }
+  dialog:not([open]) :is(#stats-card, #scan-review-card, #solved-card) {
+    transform: var(--closed-pose);
+  }
+  @starting-style {
+    dialog[open], dialog[open]::backdrop { opacity: 0; }
+    #daily-history[open], #reset-dialog[open],
+    dialog[open] :is(#stats-card, #scan-review-card, #solved-card) {
+      transform: var(--closed-pose);
+    }
+  }
+  /* Keep moving sheets opaque so labels never blend into the controls below. */
+  @media (max-width: 599px) {
+    #stats-overlay, #scan-review-overlay {
+      --closed-pose: translateY(100%);
+      overflow: hidden;
+      transition: background-color var(--travel-time) ease,
+        display var(--travel-time) allow-discrete, overlay var(--travel-time) allow-discrete;
+    }
+    :is(#stats-overlay, #scan-review-overlay):not([open]) {
+      opacity: 1;
+      background-color: transparent;
+    }
+    @starting-style {
+      :is(#stats-overlay, #scan-review-overlay)[open] {
+        opacity: 1;
+        background-color: transparent;
+      }
+    }
+  }
+
+  .ds-bar {
+    transform-origin: bottom;
+    animation: chart-in 380ms 110ms var(--ease-out) backwards;
+  }
+  @keyframes chart-in { from { transform: scaleY(0); } }
+  #solved-mark, #solved-new-best {
+    animation: stamp 360ms 100ms var(--ease-out) backwards;
+  }
+  #solved-new-best { animation-delay: 230ms; }
+  @keyframes stamp {
+    from { opacity: 0; transform: scale(.6); }
+    60% { transform: scale(1.12); }
+  }
+
+  #scan-header, #guided-header { animation: lower-in 280ms var(--ease-out); }
+  @keyframes lower-in { from { opacity: 0; translate: 0 -14px; } }
+  #scan-controls, #guided-controls { animation: rise-in 280ms var(--ease-out); }
+  .scan-edit-cell.just-painted { animation: paint 250ms var(--ease-out); }
+  @keyframes paint {
+    from { transform: scale(.8); }
+    60% { transform: scale(1.05); }
+  }
+
+  /* Keep the camera feed and guide grid aligned during scan startup. */
+  body:not(.scan-active) > canvas { transition: opacity 190ms ease; }
+  body {
+    transition: --scene-bg 260ms ease, --scene-halo 260ms ease, color 220ms ease;
+  }
+  #ui, #top-bar, #options-panel, .game-mark {
+    transition: color 220ms ease, background-color 220ms ease, border-color 220ms ease;
+  }
+}

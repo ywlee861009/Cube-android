@@ -58,10 +58,8 @@ button {
   cursor: pointer;
   font: inherit;
   font-weight: 650;
-  transition: transform 0.12s ease, opacity 0.12s ease;
   -webkit-tap-highlight-color: transparent;
 }
-button:active { transform: scale(0.97); }
 button:disabled { opacity: 0.44; pointer-events: none; }
 button:focus-visible, #app-options summary:focus-visible {
   outline: 2px solid var(--accent);
@@ -728,7 +726,6 @@ body[data-theme="dark"] #scan-validation-message.invalid { color: #ffb1bd; }
   align-items: center;
   justify-content: center;
   z-index: 100;
-  animation: dialog-enter 0.18s ease-out;
   padding: max(12px, var(--safe-top)) max(12px, var(--safe-right))
            max(12px, var(--safe-bottom)) max(12px, var(--safe-left));
 }
@@ -756,10 +753,6 @@ body[data-theme="dark"] #scan-validation-message.invalid { color: #ffb1bd; }
   text-align: center;
 }
 
-@keyframes dialog-enter {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
 #btn-solved-close, #btn-stats-close, #btn-guided-exit {
   flex: 0 0 48px;
   width: 48px;
@@ -859,7 +852,6 @@ body[data-theme="dark"] #scan-validation-message.invalid { color: #ffb1bd; }
   align-items: flex-end;
   justify-content: center;
   z-index: 100;
-  animation: dialog-enter 0.18s ease-out;
   padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
 }
 #stats-overlay.hidden { display: none; }
@@ -1108,6 +1100,5 @@ body.guided-active #ui { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #solved-overlay, #stats-overlay { animation: none; }
   #guided-progress-fill { transition: none; }
 }

@@ -6,9 +6,13 @@
   var triggered = false;
 
   function startLongPress(e) {
+    if (btn.disabled || e.touches.length !== 1) return cancelLongPress();
     triggered = false;
+    btn.style.setProperty('--hold-duration', LONG_PRESS_MS + 'ms');
+    btn.classList.add('holding');
     timer = setTimeout(function () {
       triggered = true;
+      btn.classList.remove('holding');
       btn.classList.add('long-press-active');
       setTimeout(function () { btn.classList.remove('long-press-active'); }, 200);
       requestCubeReset();
@@ -18,6 +22,7 @@
   function cancelLongPress() {
     clearTimeout(timer);
     timer = null;
+    btn.classList.remove('holding');
   }
 
   btn.addEventListener('touchstart', startLongPress, { passive: true });

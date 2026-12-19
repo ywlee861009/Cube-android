@@ -12,7 +12,10 @@ function loadChallenge(saved = { lessonSeen: true }) {
   let stored = JSON.stringify(saved);
   const elements = new Map();
   const button = id => {
-    if (!elements.has(id)) elements.set(id, {});
+    if (!elements.has(id)) elements.set(id, {
+      dataset: {},
+      setAttribute(name, value) { this[name] = value; },
+    });
     return elements.get(id);
   };
   const showSolvedOverlay = jest.fn();
@@ -70,6 +73,23 @@ function loadChallenge(saved = { lessonSeen: true }) {
     saved: () => JSON.parse(stored),
   };
 }
+
+test('switching tabs immediately commits the latest panel and travel direction', () => {
+  const { evaluate, button } = loadChallenge();
+  evaluate("selectHomeMode('scan')");
+  expect(button('mode-panels').dataset.direction).toBe('forward');
+  evaluate("selectHomeMode('play'); selectHomeMode('scan'); selectHomeMode('daily')");
+  expect(button('mode-panels').dataset.direction).toBe('back');
+  expect(button('btn-mode-daily')['aria-selected']).toBe('true');
+  expect(button('daily-panel').hidden).toBe(false);
+  expect(button('scan-panel').hidden).toBe(true);
+  expect(button('free-play-controls').hidden).toBe(true);
+  evaluate("startDailyChallenge(); selectHomeMode('scan')");
+  expect(button('mode-panels').hidden).toBe(true);
+  evaluate('exitChallenge()');
+  expect(button('mode-panels').hidden).toBe(false);
+  expect(button('free-play-controls').hidden).toBe(false);
+});
 
 test('the new cycle serves 30 distinct puzzles that each require exactly three moves', () => {
   const { evaluate } = loadChallenge();
